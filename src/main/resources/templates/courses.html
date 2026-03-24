@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Courses</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 24px; background: #f4f6f8; }
+        .card { max-width: 720px; background: #fff; padding: 16px; border-radius: 8px; }
+        .btn { display: inline-block; margin-top: 10px; margin-right: 8px; padding: 8px 12px; border: 1px solid #ccc; border-radius: 6px; text-decoration: none; color: #333; background: #fff; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2>Trang Courses</h2>
+    <p>Trang dung chung cho tat ca nguoi dung khi chua dang nhap.</p>
+    <p>Sau khi dang nhap he thong se chuyen den /home va bat dau ap dung phan quyen.</p>
+    <a class="btn" th:href="@{/login}">Dang nhap</a>
+    <a class="btn" th:href="@{/register}">Dang ky</a>
+</div>
+</body>
+</html>

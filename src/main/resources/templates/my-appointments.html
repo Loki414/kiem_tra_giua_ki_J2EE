@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Appointments</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 24px; background: #f4f6f8; }
+        table { width: 100%; border-collapse: collapse; background: #fff; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background: #f1f1f1; }
+        .btn { display: inline-block; margin-bottom: 12px; padding: 8px 12px; border: 1px solid #ccc; border-radius: 6px; text-decoration: none; color: #333; background: #fff; }
+        .success { margin-bottom: 12px; background: #d8f3dc; color: #1b4332; padding: 8px; border-radius: 6px; }
+    </style>
+</head>
+<body>
+<a class="btn" th:href="@{/home}">Back Home</a>
+<h2>My Appointments</h2>
+<div class="success" th:if="${successMessage}" th:text="${successMessage}"></div>
+
+<table>
+    <thead>
+    <tr>
+        <th>Ten bac si</th>
+        <th>Ngay kham</th>
+        <th>Khoa</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="appointment : ${appointments}">
+        <td th:text="${appointment.doctor.name}"></td>
+        <td th:text="${#temporals.format(appointment.appointmentDate, 'dd/MM/yyyy HH:mm')}"></td>
+        <td th:text="${appointment.doctor.department.name}"></td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

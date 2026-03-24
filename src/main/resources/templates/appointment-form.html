@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dat lich kham</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 24px; background: #f4f6f8; }
+        .card { max-width: 650px; background: #fff; border-radius: 8px; padding: 18px; }
+        .field { margin-bottom: 12px; }
+        label { display: block; margin-bottom: 6px; font-weight: bold; }
+        input { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+        .btn { display: inline-block; padding: 8px 12px; border: 1px solid #ccc; border-radius: 6px; text-decoration: none; background: #fff; color: #333; cursor: pointer; }
+        .btn-primary { background: #2a9d8f; border-color: #2a9d8f; color: #fff; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2>Dat lich voi <span th:text="${doctor.name}"></span></h2>
+    <p>Chuyen khoa: <span th:text="${doctor.specialty}"></span></p>
+    <p>Khoa: <span th:text="${doctor.department.name}"></span></p>
+
+    <form th:action="@{/enroll/{doctorId}(doctorId=${doctor.id})}" method="post" th:object="${appointmentForm}">
+        <div class="field">
+            <label for="appointmentDate">Chon ngay kham</label>
+            <input id="appointmentDate" type="date" th:field="*{appointmentDate}" required>
+        </div>
+        <button class="btn btn-primary" type="submit">Xac nhan dat lich</button>
+        <a class="btn" th:href="@{/home}">Huy</a>
+    </form>
+</div>
+</body>
+</html>

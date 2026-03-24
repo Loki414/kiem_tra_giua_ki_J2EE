@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinic Appointment - Home</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 24px; background-color: #f4f6f8; }
+        h1 { color: #1d3557; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+        }
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 16px;
+            box-shadow: 0 1px 8px rgba(0,0,0,0.08);
+        }
+        .card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 6px;
+            margin-bottom: 12px;
+        }
+        .name { font-size: 18px; font-weight: 700; margin-bottom: 6px; color: #264653; }
+        .meta { margin: 4px 0; color: #555; }
+        .pagination { margin-top: 20px; display: flex; gap: 8px; align-items: center; }
+        .pagination a, .pagination span {
+            padding: 6px 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            text-decoration: none;
+            color: #333;
+            background-color: #fff;
+        }
+        .pagination .active {
+            background-color: #457b9d;
+            color: #fff;
+            border-color: #457b9d;
+        }
+        .toolbar {
+            margin-bottom: 14px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .btn-link {
+            display: inline-block;
+            padding: 6px 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            text-decoration: none;
+            color: #333;
+            background-color: #fff;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .search-box {
+            margin-bottom: 14px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .search-box input {
+            min-width: 260px;
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+        .hint { color: #666; font-size: 13px; margin-bottom: 8px; }
+        @media (max-width: 768px) {
+            body { margin: 14px; }
+        }
+    </style>
+</head>
+<body>
+<h1>Danh sach bac si</h1>
+<div class="toolbar">
+    <a class="btn-link" th:href="@{/admin/doctors}" th:if="${isAdmin}">Quan tri bac si (ADMIN)</a>
+    <a class="btn-link" th:href="@{/courses}">Courses</a>
+    <a class="btn-link" th:href="@{/my-appointments}" th:if="${isPatient}">My Appointments</a>
+    <a class="btn-link" th:href="@{/register}">Dang ky</a>
+    <a class="btn-link" th:href="@{/login}">Dang nhap</a>
+    <a class="btn-link" th:if="${googleOAuthEnabled}" th:href="@{/oauth2/authorization/google}">Dang nhap Google</a>
+    <form th:action="@{/logout}" method="post">
+        <button class="btn-link" type="submit">Dang xuat</button>
+    </form>
+</div>
+
+<form class="search-box" method="get" th:action="@{/home}">
+    <input type="text" id="keyword" name="keyword" th:value="${keyword}" placeholder="Tim theo ten bac si...">
+    <button class="btn-link" type="submit">Tim kiem</button>
+</form>
+<div class="hint">Tim kiem Ajax dang bat: go ten bac si, danh sach se cap nhat khong can reload.</div>
+
+<div class="grid" id="doctorGrid">
+    <div class="card" th:each="doctor : ${doctorPage.content}">
+        <img th:src="${doctor.image}" alt="doctor image">
+        <div class="name" th:text="${doctor.name}">Doctor Name</div>
+        <div class="meta">Chuyen khoa: <span th:text="${doctor.specialty}"></span></div>
+        <div class="meta">Khoa: <span th:text="${doctor.department.name}"></span></div>
+        <a class="btn-link" th:if="${isPatient}" th:href="@{/enroll/{id}(id=${doctor.id})}">Dat lich</a>
+    </div>
+</div>
+
+<div class="pagination" th:if="${doctorPage.totalPages > 0}">
+    <a th:if="${!doctorPage.first}" th:href="@{/home(page=${currentPage - 1},keyword=${keyword})}">Prev</a>
+
+    <a th:each="pageNo : ${#numbers.sequence(0, doctorPage.totalPages - 1)}"
+       th:href="@{/home(page=${pageNo},keyword=${keyword})}"
+       th:text="${pageNo + 1}"
+       th:classappend="${pageNo == currentPage} ? 'active' : ''"></a>
+
+    <a th:if="${!doctorPage.last}" th:href="@{/home(page=${currentPage + 1},keyword=${keyword})}">Next</a>
+    <span th:text="'Tong so bac si: ' + ${doctorPage.totalElements}"></span>
+</div>
+
+<script th:inline="javascript">
+    const keywordInput = document.getElementById("keyword");
+    const doctorGrid = document.getElementById("doctorGrid");
+    const canBook = /*[[${isPatient}]]*/ false;
+    let debounceTimer = null;
+
+    function renderDoctors(doctors) {
+        doctorGrid.innerHTML = "";
+        doctors.forEach((doctor) => {
+            const card = document.createElement("div");
+            card.className = "card";
+            card.innerHTML =
+                `<img src="${doctor.image}" alt="doctor image">` +
+                `<div class="name">${doctor.name}</div>` +
+                `<div class="meta">Chuyen khoa: <span>${doctor.specialty}</span></div>` +
+                `<div class="meta">Khoa: <span>${doctor.department}</span></div>` +
+                (canBook ? `<a class="btn-link" href="/enroll/${doctor.id}">Dat lich</a>` : "");
+            doctorGrid.appendChild(card);
+        });
+    }
+
+    keywordInput.addEventListener("input", function () {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(async () => {
+            const keyword = keywordInput.value || "";
+            const response = await fetch(`/api/doctors/search?keyword=${encodeURIComponent(keyword)}`);
+            const doctors = await response.json();
+            renderDoctors(doctors);
+        }, 300);
+    });
+</script>
+</body>
+</html>

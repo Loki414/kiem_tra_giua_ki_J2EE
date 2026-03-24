@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Doctor Form</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 24px; background: #f4f6f8; }
+        h1 { color: #1d3557; }
+        .card {
+            max-width: 700px;
+            background: #fff;
+            border-radius: 8px;
+            padding: 18px;
+            box-shadow: 0 1px 8px rgba(0,0,0,0.08);
+        }
+        .field { margin-bottom: 12px; }
+        label { display: block; margin-bottom: 6px; font-weight: 700; }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+        .actions { margin-top: 12px; display: flex; gap: 8px; }
+        .btn {
+            display: inline-block;
+            padding: 8px 12px;
+            border-radius: 6px;
+            text-decoration: none;
+            border: 1px solid #ccc;
+            color: #222;
+            background: #fff;
+            cursor: pointer;
+        }
+        .btn-primary {
+            background: #2a9d8f;
+            color: #fff;
+            border-color: #2a9d8f;
+        }
+        .topbar {
+            margin-bottom: 12px;
+            display: flex;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+<h1 th:text="${formTitle}">Doctor Form</h1>
+<div class="topbar">
+    <a class="btn" th:href="@{/admin/doctors}">Back list</a>
+    <form th:action="@{/logout}" method="post">
+        <button type="submit" class="btn">Dang xuat</button>
+    </form>
+</div>
+
+<div class="card">
+    <form th:object="${doctorForm}"
+          th:action="${doctorId != null} ? @{/admin/doctors/{id}/edit(id=${doctorId})} : @{/admin/doctors/create}"
+          method="post">
+
+        <div class="field">
+            <label for="name">Doctor name</label>
+            <input id="name" type="text" th:field="*{name}" required>
+        </div>
+
+        <div class="field">
+            <label for="specialty">Specialty</label>
+            <input id="specialty" type="text" th:field="*{specialty}" required>
+        </div>
+
+        <div class="field">
+            <label for="image">Image URL</label>
+            <input id="image" type="url" th:field="*{image}" required>
+        </div>
+
+        <div class="field">
+            <label for="departmentId">Department</label>
+            <select id="departmentId" th:field="*{departmentId}" required>
+                <option value="">-- Select department --</option>
+                <option th:each="department : ${departments}"
+                        th:value="${department.id}"
+                        th:text="${department.name}"></option>
+            </select>
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="btn btn-primary" th:text="${submitLabel}">Save</button>
+            <a class="btn" th:href="@{/admin/doctors}">Cancel</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>
